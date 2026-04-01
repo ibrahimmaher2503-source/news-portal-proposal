@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عرض سعر — بوابة الأخبار الرقمية</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: #f5f5f3; color: #1a1a18; direction: rtl; }
+
+  .header { background: #0c2340; color: #fff; padding: 40px 32px 32px; }
+  .header-inner { max-width: 800px; margin: 0 auto; }
+  .logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: #378ADD; }
+  .logo-text { font-size: 13px; color: #85B7EB; letter-spacing: .08em; }
+  .header h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; }
+  .header p  { font-size: 14px; color: #85B7EB; line-height: 1.6; }
+  .header-meta { display: flex; gap: 24px; margin-top: 20px; flex-wrap: wrap; }
+  .meta-item { font-size: 12px; color: #B5D4F4; }
+  .meta-item strong { color: #fff; display: block; font-size: 13px; margin-bottom: 2px; }
+
+  .main { max-width: 800px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  .intro-card { background: #E6F1FB; border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; border-right: 4px solid #378ADD; }
+  .intro-card p { font-size: 13px; color: #0C447C; line-height: 1.7; }
+
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: #888780; text-transform: uppercase; margin: 28px 0 10px; display: flex; align-items: center; gap: 10px; }
+  .section-label::after { content:''; flex:1; height:.5px; background:#ddd; }
+
+  .item { background: #fff; border: 1px solid #e8e6de; border-radius: 10px; margin-bottom: 8px; overflow: hidden; transition: border-color .2s; }
+  .item.core-item { border-color: #B5D4F4; }
+  .item.selected { border-color: #378ADD; }
+
+  .item-top { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; cursor: pointer; }
+  .item.core-item .item-top { cursor: default; background: #f0f7fd; }
+
+  .checkbox { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #c8c6be; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all .15s; background: #fff; }
+  .item.core-item .checkbox { background: #378ADD; border-color: #378ADD; }
+  .item.core-item .checkbox::after { content:'✓'; color:#fff; font-size:11px; font-weight:700; }
+  .item.selected .checkbox { background: #378ADD; border-color: #378ADD; }
+  .item.selected .checkbox::after { content:'✓'; color:#fff; font-size:11px; font-weight:700; }
+
+  .item-body { flex: 1; }
+  .item-name { font-size: 14px; font-weight: 600; color: #1a1a18; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .item-tagline { font-size: 12px; color: #73726c; margin-top: 3px; }
+
+  .item-price { font-size: 15px; font-weight: 700; color: #0C447C; white-space: nowrap; text-align: left; min-width: 90px; }
+  .item-price small { font-size: 11px; font-weight: 400; color: #888; display: block; text-align: left; }
+
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .b-core   { background: #dbeeff; color: #0C447C; }
+  .b-opt    { background: #f0efe8; color: #5F5E5A; }
+  .b-ai     { background: #EEEDFE; color: #3C3489; }
+  .b-social { background: #E1F5EE; color: #085041; }
+
+  .detail { display: none; padding: 12px 16px 16px 16px; border-top: 1px solid #f0efe8; background: #fafaf8; }
+  .item.open .detail { display: block; }
+  .detail-title { font-size: 11px; font-weight: 600; color: #73726c; margin-bottom: 8px; }
+  .detail-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .detail-list li { font-size: 12.5px; color: #3d3d3a; display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .dg { background: #1D9E75; } .db { background: #378ADD; } .do { background: #BA7517; }
+  .toggle-hint { font-size: 10px; color: #aaa; margin-top: 8px; text-align: left; }
+
+  .sticky-total { position: sticky; bottom: 0; background: #fff; border-top: 1px solid #e8e6de; padding: 14px 16px; margin-top: 24px; border-radius: 12px 12px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,.08); }
+  .total-rows { display: flex; flex-direction: column; gap: 4px; }
+  .tr { display: flex; justify-content: space-between; font-size: 13px; color: #73726c; padding: 2px 0; }
+  .tr.main { font-size: 17px; font-weight: 700; color: #0C447C; border-top: 1px solid #eee; margin-top: 6px; padding-top: 8px; }
+  .progress-wrap { margin-top: 10px; }
+  .pb-lbl { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 4px; }
+  .pb { height: 7px; background: #e8e6de; border-radius: 4px; overflow: hidden; }
+  .pf { height: 100%; border-radius: 4px; background: #1D9E75; transition: width .35s, background .35s; }
+  .weeks-row { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-top: 8px; }
+  .ai-note { background: #EEEDFE; border-radius: 8px; padding: 8px 12px; margin-top: 8px; font-size: 11px; color: #3C3489; display: none; }
+  .ai-note.show { display: block; }
+
+  .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+  .btn-primary { background: #0C447C; color: #fff; }
+  .btn-primary:hover { background: #185FA5; }
+  .btn-secondary { background: #f0efe8; color: #3d3d3a; border: 1px solid #ddd; }
+  .btn-secondary:hover { background: #e8e6de; }
+  .btn-outline { background: transparent; color: #0C447C; border: 1.5px solid #0C447C; }
+  .btn-outline:hover { background: #E6F1FB; }
+
+  .footer { text-align: center; padding: 40px 16px; font-size: 12px; color: #888; line-height: 1.8; }
+
+  @media print {
+    .sticky-total { position: static; box-shadow: none; }
+    .actions { display: none; }
+    .detail { display: block !important; }
+  }
+  @media (max-width: 600px) {
+    .header { padding: 24px 16px; }
+    .header h1 { font-size: 22px; }
+    .item-price { min-width: 70px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-row">
+      <div class="logo-dot"></div>
+      <span class="logo-text">عرض سعر احترافي</span>
+    </div>
+    <h1>بوابة الأخبار الرقمية</h1>
+    <p>منصة إخبارية متكاملة باللغتين العربية والإنجليزية — نظام إدارة محتوى احترافي مع لوحة تحكم كاملة</p>
+    <div class="header-meta">
+      <div class="meta-item"><strong>تاريخ العرض</strong><span id="offer-date"></span></div>
+      <div class="meta-item"><strong>العملة</strong>جنيه مصري (ج.م)</div>
+      <div class="meta-item"><strong>صلاحية العرض</strong>30 يوم</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="intro-card">
+    <p>العرض ده بيتضمن كل الفيتشرز المتاحة للمشروع — اختار اللي محتاجه دلوقتي وممكن نضيف الباقي في مراحل لاحقة. الفيتشرز الأساسية مش ممكن شيلها لأنها القاعدة اللي بيشتغل عليها كل حاجة تانية.</p>
+  </div>
+
+  <!-- CORE -->
+  <div class="section-label">المرحلة الأولى — الفيتشرز الأساسية (إجبارية)</div>
+
+  <div class="item core-item open">
+    <div class="item-top" onclick="toggleOpen(this.parentElement)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">نظام تسجيل الدخول والصلاحيات <span class="badge b-core">أساسي</span></div>
+        <div class="item-tagline">من بيدخل الموقع وإيه اللي يقدر يعمله</div>
+      </div>
+      <div class="item-price">18,000 ج<small>ثابت</small></div>
+    </div>
+    <div class="detail">
+      <div class="detail-title">إيه اللي بيتعمل بالظبط؟</div>
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>صفحة دخول آمنة بـ email + password مع حماية من الـ brute force</li>
+        <li><span class="dot dg"></span>3 أدوار: Admin (تحكم كامل) — مراجع (مراجعة ونشر) — محرر (كتابة فقط)</li>
+        <li><span class="dot dg"></span>كل دور بيشوف بس اللي يخصه في الداش بورد</li>
+        <li><span class="dot dg"></span>الأدمن يقدر يضيف موظفين جدد أو يعطلهم في أي وقت</li>
+        <li><span class="dot db"></span>سجل نشاط — بيعرف مين عمل إيه ومتى</li>
+      </ul>
+      <div class="toggle-hint">اضغط للإخفاء</div>
+    </div>
+  </div>
+
+  <div class="item core-item">
+    <div class="item-top" onclick="toggleOpen(this.parentElement)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">إدارة المقالات والأخبار <span class="badge b-core">أساسي</span></div>
+        <div class="item-tagline">القلب اللي بيشتغل عليه الموقع كله</div>
+      </div>
+      <div class="item-price">22,000 ج<small>ثابت</small></div>
+    </div>
+    <div class="detail">
+      <div class="detail-title">إيه اللي بيتعمل بالظبط؟</div>
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>المحرر بيكتب المقالة ويحفظها كمسودة — مش بتتنشر غير بموافقة المراجع</li>
+        <li><span class="dot dg"></span>المراجع بيشوف المسودة، يعدل عليها، وينشرها أو يرجعها بملاحظات</li>
+        <li><span class="dot dg"></span>جدولة النشر: تكتب المقالة دلوقتي وتحدد تتنشر الساعة 8 الصبح مثلاً</li>
+        <li><span class="dot dg"></span>أرشفة المقالات القديمة بدون حذف</li>
+        <li><span class="dot db"></span>محرر نصوص غني يدعم صور وفيديو وجداول وعناوين</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item core-item">
+    <div class="item-top" onclick="toggleOpen(this.parentElement)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">لوحة التحكم (الداش بورد) <span class="badge b-core">أساسي</span></div>
+        <div class="item-tagline">الواجهة اللي بيشتغل منها فريق التحرير كل يوم</div>
+      </div>
+      <div class="item-price">20,000 ج<small>ثابت</small></div>
+    </div>
+    <div class="detail">
+      <div class="detail-title">إيه اللي بيتعمل بالظبط؟</div>
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>ملخص يومي: كام مقالة اتنشرت، كام زيارة، آخر نشاط</li>
+        <li><span class="dot dg"></span>جدول المقالات مع فلاتر بالحالة والتاريخ</li>
+        <li><span class="dot dg"></span>إدارة المستخدمين والموظفين بشكل مرئي سهل</li>
+        <li><span class="dot db"></span>واجهة عربية بالكامل — أي موظف يقدر يشتغل عليها بسرعة</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item core-item">
+    <div class="item-top" onclick="toggleOpen(this.parentElement)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">دعم اللغتين عربي وإنجليزي <span class="badge b-core">أساسي</span></div>
+        <div class="item-tagline">موقع واحد بيخدم قراء عرب وأجانب</div>
+      </div>
+      <div class="item-price">12,000 ج<small>ثابت</small></div>
+    </div>
+    <div class="detail">
+      <div class="detail-title">إيه اللي بيتعمل بالظبط؟</div>
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>رابط منفصل لكل لغة: موقعك.com/ar و موقعك.com/en</li>
+        <li><span class="dot dg"></span>التصميم بيتقلب كامل RTL للعربي وLTR للإنجليزي</li>
+        <li><span class="dot dg"></span>كل مقالة ممكن تكون بالعربي بس أو بالاتنين</li>
+        <li><span class="dot db"></span>بيفيد الـ SEO — جوجل يعرف إنك بتقدم محتوى بلغتين</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item core-item">
+    <div class="item-top" onclick="toggleOpen(this.parentElement)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">الأقسام والتصنيفات والتاجات <span class="badge b-core">أساسي</span></div>
+        <div class="item-tagline">تنظيم المحتوى عشان القارئ يلاقي اللي بيدور عليه</div>
+      </div>
+      <div class="item-price">8,000 ج<small>ثابت</small></div>
+    </div>
+    <div class="detail">
+      <div class="detail-title">إيه اللي بيتعمل بالظبط؟</div>
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>أقسام رئيسية: سياسة / اقتصاد / رياضة / تكنولوجيا — أنت بتحددها</li>
+        <li><span class="dot dg"></span>تاجات: كلمات مفتاحية تربط المقالات ببعض</li>
+        <li><span class="dot db"></span>الأدمن يضيف أقسام جديدة من الداش بورد بدون مطور</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- OPTIONAL P1 -->
+  <div class="section-label">فيتشرز اختيارية — المرحلة الأولى</div>
+
+  <div class="item" id="i-seo">
+    <div class="item-top" onclick="toggleItem('i-seo', 7000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">SEO متقدم <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">موقعك يظهر في أول نتائج جوجل</div>
+      </div>
+      <div class="item-price">7,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>كل مقالة بيكون ليها عنوان ووصف خاص بجوجل غير العنوان الظاهر للقارئ</li>
+        <li><span class="dot dg"></span>لما تشارك المقالة على فيس بوك تظهر بصورة وعنوان مظبوطين</li>
+        <li><span class="dot dg"></span>Schema Markup — بيقول لجوجل إن المقالة دي خبر ممكن يظهر في Top Stories</li>
+        <li><span class="dot dg"></span>Sitemap تلقائي بيتبعت لجوجل مع كل مقالة جديدة</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-comments">
+    <div class="item-top" onclick="toggleItem('i-comments', 5000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">نظام التعليقات <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">القراء يتفاعلوا مع المقالات</div>
+      </div>
+      <div class="item-price">5,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>القارئ يكتب تعليق — مش بيظهر غير بعد موافقة المراجع</li>
+        <li><span class="dot dg"></span>الأدمن يحذف أي تعليق أو يحظر مستخدم معين</li>
+        <li><span class="dot db"></span>بيزود تفاعل القراء ويخليهم يرجعوا تاني</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- OPTIONAL P2 -->
+  <div class="section-label">فيتشرز اختيارية — المرحلة الثانية (ميديا)</div>
+
+  <div class="item" id="i-video">
+    <div class="item-top" onclick="toggleItem('i-video', 12000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">نظام الفيديو <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">ترفع الفيديو على موقعك مباشرة بدون يوتيوب</div>
+      </div>
+      <div class="item-price">12,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>المحرر يرفع الفيديو من الداش بورد — بيظهر بمشغل احترافي</li>
+        <li><span class="dot dg"></span>الفيديو بيتحفظ على Cloudflare — تخزين رخيص وسريع</li>
+        <li><span class="dot dg"></span>thumbnail تلقائي من الفيديو بدون عمل يدوي</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-embed">
+    <div class="item-top" onclick="toggleItem('i-embed', 4000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">Embed يوتيوب / فيميو / تيك توك <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">حط رابط وبيظهر الفيديو جوه المقالة</div>
+      </div>
+      <div class="item-price">4,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>المحرر بيحط رابط يوتيوب أو تيك توك والفيديو بيظهر تلقائي</li>
+        <li><span class="dot dg"></span>الفيديو فضله على يوتيوب — مش بتدفع تخزين</li>
+        <li><span class="dot do"></span>العيب: لو يوتيوب حذف الفيديو بيختفي من موقعك كمان</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-breaking">
+    <div class="item-top" onclick="toggleItem('i-breaking', 6000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">Breaking News + إشعارات فورية <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">وصّل الخبر العاجل للقارئ في ثواني</div>
+      </div>
+      <div class="item-price">6,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>شريط أحمر في أعلى الموقع — المحرر يحدثه من الداش بورد في ثواني</li>
+        <li><span class="dot dg"></span>إشعار بيوصل للقراء اللي وافقوا يستقبلوا إشعارات على المتصفح</li>
+        <li><span class="dot db"></span>بيخلي القارئ يرجع للموقع لما يجي خبر مهم</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-media">
+    <div class="item-top" onclick="toggleItem('i-media', 5000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">مكتبة الصور <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">مكان واحد لكل صور الموقع</div>
+      </div>
+      <div class="item-price">5,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>مكتبة مركزية — المحرر يرفع الصورة مرة ويستخدمها في أكتر من مقالة</li>
+        <li><span class="dot dg"></span>الصور بتتضغط تلقائي وتتحول لصيغة WebP — الموقع بيبقى أسرع</li>
+        <li><span class="dot dg"></span>بحث في الصور بالاسم أو التاريخ</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-newsletter">
+    <div class="item-top" onclick="toggleItem('i-newsletter', 4000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">Newsletter / قائمة المشتركين <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">ابعت المقالات للقراء على الإيميل</div>
+      </div>
+      <div class="item-price">4,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>زر اشتراك في الموقع — القارئ يحط إيميله ويستقبل أخبارك</li>
+        <li><span class="dot dg"></span>من الداش بورد تقدر تبعت نشرة أسبوعية بآخر المقالات</li>
+        <li><span class="dot dg"></span>بيشتغل مع Mailchimp أو Brevo</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- OPTIONAL P3 -->
+  <div class="section-label">فيتشرز اختيارية — المرحلة الثالثة (الموقع العام)</div>
+
+  <div class="item" id="i-home">
+    <div class="item-top" onclick="toggleItem('i-home', 14000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">الصفحة الرئيسية الديناميكية <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">الواجهة الأولى اللي بيشوفها القارئ</div>
+      </div>
+      <div class="item-price">14,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>الهيدر فيه آخر الأخبار العاجلة — بيتحدث تلقائي من الداش بورد</li>
+        <li><span class="dot dg"></span>أقسام: الأكتر قراءة، آخر المقالات، مقالات مميزة</li>
+        <li><span class="dot dg"></span>الأدمن يتحكم في ترتيب الأقسام وأي مقالة تظهر في الأعلى</li>
+        <li><span class="dot db"></span>بيشتغل بتقنية SSR — سريعة وجوجل يقدر يقرأها كويس</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-article">
+    <div class="item-top" onclick="toggleItem('i-article', 9000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">صفحة المقالة والفيديو <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">الصفحة اللي بيقرأ فيها القارئ المحتوى</div>
+      </div>
+      <div class="item-price">9,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>تصميم مريح للقراءة — خط واضح، مسافات مناسبة، صور كبيرة</li>
+        <li><span class="dot dg"></span>مقالات ذات صلة في الجانب تشجع القارئ يكمل في الموقع</li>
+        <li><span class="dot db"></span>سرعة تحميل محسّنة — مش هتخسر زوار بسبب موقع بطيء</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-sections">
+    <div class="item-top" onclick="toggleItem('i-sections', 6000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">صفحات الأقسام والكتّاب <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">القارئ يتصفح مقالات قسم معين أو كاتب معين</div>
+      </div>
+      <div class="item-price">6,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>صفحة لكل قسم: موقعك.com/ar/رياضة فيها كل مقالات الرياضة</li>
+        <li><span class="dot dg"></span>صفحة لكل كاتب: اسمه، صورته، وكل مقالاته</li>
+        <li><span class="dot db"></span>بيفيد جوجل — صفحات منظمة تجيب زيارات أكتر</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-search">
+    <div class="item-top" onclick="toggleItem('i-search', 8000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">بحث فوري ذكي <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">القارئ يلاقي أي مقالة في ثواني</div>
+      </div>
+      <div class="item-price">8,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>القارئ يكتب كلمة والنتائج بتظهر فوراً — زي جوجل بالظبط</li>
+        <li><span class="dot dg"></span>فلتر النتائج بالقسم والتاريخ والكاتب</li>
+        <li><span class="dot dg"></span>حتى لو كتب غلط إملائي البحث بيفهمه</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-rss">
+    <div class="item-top" onclick="toggleItem('i-rss', 3000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">RSS + Sitemap تلقائي <span class="badge b-opt">اختياري</span></div>
+        <div class="item-tagline">جوجل يعرف بمقالاتك فور نشرها</div>
+      </div>
+      <div class="item-price">3,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>Sitemap: قائمة بكل صفحات الموقع بتتبعت لجوجل تلقائياً</li>
+        <li><span class="dot dg"></span>RSS Feed: تطبيقات تجميع الأخبار تقدر تقرأ مقالاتك</li>
+        <li><span class="dot db"></span>مطلوب لو الموقع عايز ينضم لـ Google News</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SOCIAL -->
+  <div class="section-label">السوشيال ميديا والـ Tracking</div>
+
+  <div class="item" id="i-pixels">
+    <div class="item-top" onclick="toggleItem('i-pixels', 5000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">Pixels (Meta + Google + TikTok) <span class="badge b-social">سوشيال</span></div>
+        <div class="item-tagline">اعرف مين زار الموقع وابعتله إعلان تاني</div>
+      </div>
+      <div class="item-price">5,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>كود صغير بيتعقب كل زيارة وكل تفاعل</li>
+        <li><span class="dot dg"></span>لو حد دخل مقالة عن العقارات — تقدر تبعتله إعلان عقارات على فيس بوك</li>
+        <li><span class="dot db"></span>أهم أداة للـ media buyer — بدونه الإعلانات أغلى وأقل دقة</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-analytics">
+    <div class="item-top" onclick="toggleItem('i-analytics', 12000)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">Social Analytics Dashboard <span class="badge b-social">سوشيال</span></div>
+        <div class="item-tagline">إحصائيات السوشيال ميديا جوه الداش بورد</div>
+      </div>
+      <div class="item-price">12,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>بتشوف: الفيديو ده اتشارك كام مرة على فيس بوك؟ جاب كام like على تيك توك؟</li>
+        <li><span class="dot dg"></span>تقرير يومي وأسبوعي بأكتر المقالات انتشاراً</li>
+        <li><span class="dot do"></span>البيانات بتتحدث كل 6 ساعات — مش real-time</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- AI -->
+  <div class="section-label">فيتشرز الذكاء الاصطناعي</div>
+
+  <div class="item" id="i-translate">
+    <div class="item-top" onclick="toggleItem('i-translate', 14000, true)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">ترجمة تلقائية بالـ AI <span class="badge b-ai">AI</span></div>
+        <div class="item-tagline">المقالة بتتترجم لوحدها بدون ما المحرر يكتبها مرتين</div>
+      </div>
+      <div class="item-price">14,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>المحرر يكتب بالعربي — يضغط "ترجم" والترجمة بتتعمل في ثواني</li>
+        <li><span class="dot dg"></span>الترجمة بتروح مسودة للمراجع — مش بتتنشر تلقائي</li>
+        <li><span class="dot dg"></span>بيشتغل بـ GPT-4o — أفضل جودة ترجمة للعربي حالياً</li>
+        <li><span class="dot do"></span>تكلفة تشغيل OpenAI: ~500–1,500 ج/شهر — تتحملها أنت</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="item" id="i-chatbot">
+    <div class="item-top" onclick="toggleItem('i-chatbot', 15000, true)">
+      <div class="checkbox"></div>
+      <div class="item-body">
+        <div class="item-name">AI Chatbot للبحث في المقالات <span class="badge b-ai">AI</span></div>
+        <div class="item-tagline">القارئ يسأل سؤال بلغة طبيعية والبوت يجيب من المقالات</div>
+      </div>
+      <div class="item-price">15,000 ج<small>اختياري</small></div>
+    </div>
+    <div class="detail" onclick="event.stopPropagation()">
+      <ul class="detail-list">
+        <li><span class="dot dg"></span>القارئ يكتب "إيه آخر أخبار البورصة؟" والبوت يجيب من مقالاتك</li>
+        <li><span class="dot dg"></span>مش بيخترع معلومات — بيجاوب بس من اللي اتنشر على موقعك</li>
+        <li><span class="dot db"></span>بيشجع القارئ يفضل في الموقع وقت أطول</li>
+        <li><span class="dot do"></span>تكلفة تشغيل OpenAI: ~1,000–2,500 ج/شهر — تتحملها أنت</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="ai-note" class="ai-note">تنبيه: فيتشرز الـ AI فيها تكلفة تشغيل شهرية لـ OpenAI منفصلة عن سعر التطوير.</div>
+
+  <!-- TOTALS -->
+  <div class="sticky-total">
+    <div class="total-rows">
+      <div class="tr"><span>الفيتشرز الأساسية</span><span>80,000 ج</span></div>
+      <div class="tr" id="opt-row" style="display:none"><span>فيتشرز مختارة</span><span id="opt-val">—</span></div>
+      <div class="tr main"><span>الإجمالي</span><span id="total-val">80,000 ج</span></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="pb-lbl"><span id="prog-pct">40%</span><span>الحد الأقصى 200,000 ج</span></div>
+      <div class="pb"><div class="pf" id="prog-fill" style="width:40%"></div></div>
+    </div>
+    <div class="weeks-row">
+      <span>وقت التسليم التقريبي</span>
+      <span id="weeks-val">6–8 أسبوع</span>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="confirmSelection()">تأكيد الاختيار</button>
+      <button class="btn btn-secondary" onclick="selectAll()">اختر الكل</button>
+      <button class="btn btn-outline" onclick="clearAll()">مسح الاختياري</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>هذا العرض سري وخاص بالعميل — صلاحيته 30 يوماً من تاريخ الإصدار</p>
+  <p style="margin-top:6px;">للاستفسار والتواصل — يسعدنا الرد على أي سؤال</p>
+</div>
+
+<script>
+const CORE = 80000, MAX = 200000;
+const AI_IDS = ['i-translate','i-chatbot'];
+const prices = {};
+
+document.getElementById('offer-date').textContent = new Date().toLocaleDateString('ar-EG', {year:'numeric',month:'long',day:'numeric'});
+
+function fmt(n) { return n.toLocaleString('ar-EG') + ' ج'; }
+
+function toggleOpen(el) { el.classList.toggle('open'); }
+
+function toggleItem(id, price, isAI) {
+  const el = document.getElementById(id);
+  el.classList.toggle('selected');
+  el.classList.toggle('open');
+  prices[id] = el.classList.contains('selected') ? price : 0;
+  recalc();
+}
+
+function recalc() {
+  let opt = 0, weeks = 6, count = 0, hasAI = false;
+  Object.keys(prices).forEach(id => {
+    if (prices[id] > 0) { opt += prices[id]; weeks += 1; count++; if (AI_IDS.includes(id)) hasAI = true; }
+  });
+  const total = CORE + opt;
+  const pct = Math.min(Math.round(total / MAX * 100), 100);
+  const wMax = weeks + Math.floor(count * 0.4);
+  document.getElementById('total-val').textContent = fmt(total);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-fill').style.background = pct >= 95 ? '#E24B4A' : pct >= 75 ? '#BA7517' : '#1D9E75';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('weeks-val').textContent = weeks + '–' + wMax + ' أسبوع';
+  document.getElementById('ai-note').classList.toggle('show', hasAI);
+  const optRow = document.getElementById('opt-row');
+  if (opt > 0) { optRow.style.display = 'flex'; document.getElementById('opt-val').textContent = fmt(opt); }
+  else optRow.style.display = 'none';
+}
+
+function selectAll() {
+  const pm = {
+    'i-seo':7000,'i-comments':5000,'i-video':12000,'i-embed':4000,
+    'i-breaking':6000,'i-media':5000,'i-newsletter':4000,'i-home':14000,
+    'i-article':9000,'i-sections':6000,'i-search':8000,'i-rss':3000,
+    'i-pixels':5000,'i-analytics':12000,'i-translate':14000,'i-chatbot':15000
+  };
+  Object.keys(pm).forEach(id => { prices[id] = pm[id]; document.getElementById(id).classList.add('selected'); });
+  recalc();
+}
+
+function clearAll() {
+  Object.keys(prices).forEach(id => { prices[id] = 0; document.getElementById(id).classList.remove('selected','open'); });
+  recalc();
+}
+
+function confirmSelection() {
+  const selected = Object.keys(prices).filter(id => prices[id] > 0);
+  if (selected.length === 0) { alert('لم تختر أي فيتشر إضافي — الفيتشرز الأساسية فقط مختارة'); return; }
+  const total = CORE + Object.values(prices).reduce((a,b) => a+b, 0);
+  alert('شكراً! اخترت ' + selected.length + ' فيتشر إضافي\nالإجمالي: ' + total.toLocaleString('ar-EG') + ' ج\n\nسيتم التواصل معك قريباً لتأكيد العرض.');
+}
+</script>
+</body>
+</html>
